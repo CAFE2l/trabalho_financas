@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards Bet - Educativo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    .glass-effect {
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .card-flip {
+      transform-style: preserve-3d;
+      transition: transform 0.6s;
+    }
+    
+    .card-flip.flipped {
+      transform: rotateY(180deg);
+    }
+    
+    .card-front, .card-back {
+      backface-visibility: hidden;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      padding: 24px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .card-back {
+      transform: rotateY(180deg);
+    }
+    
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 20px;
+      background: #f00;
+      top: 0;
+      opacity: 0;
+    }
+    
+    .confetti-piece:nth-child(1) {
+      left: 7%;
+      transform: rotate(-40deg);
+      background: #ff0000;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 182ms;
+      animation-duration: 1116ms;
+    }
+    
+    .confetti-piece:nth-child(2) {
+      left: 14%;
+      transform: rotate(4deg);
+      background: #ff0000;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 161ms;
+      animation-duration: 1076ms;
+    }
+    
+    .confetti-piece:nth-child(3) {
+      left: 21%;
+      transform: rotate(-51deg);
+      background: #ff0000;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 481ms;
+      animation-duration: 1103ms;
+    }
+    
+    .confetti-piece:nth-child(4) {
+      left: 28%;
+      transform: rotate(61deg);
+      background: #ff0000;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 334ms;
+      animation-duration: 708ms;
+    }
+    
+    .confetti-piece:nth-child(5) {
+      left: 35%;
+      transform: rotate(-52deg);
+      background: #ff0000;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 302ms;
+      animation-duration: 776ms;
+    }
+    
+    .confetti-piece:nth-child(6) {
+      left: 42%;
+      transform: rotate(38deg);
+      background: #ff0000;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 180ms;
+      animation-duration: 1168ms;
+    }
+    
+    .confetti-piece:nth-child(7) {
+      left: 49%;
+      transform: rotate(11deg);
+      background: #ff0000;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 395ms;
+      animation-duration: 1200ms;
+    }
+    
+    .confetti-piece:nth-child(8) {
+      left: 56%;
+      transform: rotate(49deg);
+      background: #ff0000;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 14ms;
+      animation-duration: 887ms;
+    }
+    
+    .confetti-piece:nth-child(9) {
+      left: 63%;
+      transform: rotate(-72deg);
+      background: #ff0000;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 149ms;
+      animation-duration: 805ms;
+    }
+    
+    .confetti-piece:nth-child(10) {
+      left: 70%;
+      transform: rotate(10deg);
+      background: #ff0000;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 351ms;
+      animation-duration: 1059ms;
+    }
+    
+    .confetti-piece:nth-child(11) {
+      left: 77%;
+      transform: rotate(4deg);
+      background: #00ff00;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 307ms;
+      animation-duration: 1132ms;
+    }
+    
+    .confetti-piece:nth-child(12) {
+      left: 84%;
+      transform: rotate(42deg);
+      background: #00ff00;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 464ms;
+      animation-duration: 776ms;
+    }
+    
+    .confetti-piece:nth-child(13) {
+      left: 91%;
+      transform: rotate(-72deg);
+      background: #00ff00;
+      animation: makeItRain 1000ms infinite ease-out;
+      animation-delay: 429ms;
+      animation-duration: 818ms;
+    }
+    
+    .confetti-piece:nth-child(odd) {
+      background: #00ff00;
+    }
+    
+    .confetti-piece:nth-child(even) {
+      z-index: 1;
+    }
+    
+    .confetti-piece:nth-child(4n) {
+      width: 6px;
+      height: 14px;
+      animation-duration: 2000ms;
+    }
+    
+    .confetti-piece:nth-child(3n) {
+      width: 10px;
+      height: 16px;
+      animation-duration: 2500ms;
+      animation-delay: 1000ms;
+    }
+    
+    .confetti-piece:nth-child(4n-7) {
+      background: #ffff00;
+    }
+    
+    @keyframes makeItRain {
+      from {
+        opacity: 0;
+      }
+      50% {
+        opacity: 1;
+      }
+      to {
+        transform: translateY(350px);
+      }
+    }
+    
+    .progress-bar {
+      height: 6px;
+      background-color: #334155;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4, #3b82f6);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+    
+    .flip-icon {
+      transition: transform 0.3s ease;
+    }
+    
+    .flip-icon.flipped {
+      transform: rotate(180deg);
+    }
+    
+    @media (max-width: 640px) {
+      .card-container {
+        width: 90vw;
+        height: 60vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // Dados dos flashcards
+    const flashcardsData = [
+      {
+        id: 1,
+        question: "O que significa controle nas apostas bet?",
+        answer: "Controle é a capacidade do apostador de limitar valores, frequência e manter decisões conscientes para evitar perdas descontroladas."
+      },
+      {
+        id: 2,
+        question: "Qual o papel da previsibilidade nas apostas?",
+        answer: "A previsibilidade é baixa, pois os resultados são incertos, mas análises estatísticas podem ajudar na tentativa de prever resultados."
+      },
+      {
+        id: 3,
+        question: "Como o acaso influencia as apostas bet?",
+        answer: "As apostas dependem do acaso, com resultados influenciados por fatores aleatórios e imprevisíveis."
+      },
+      {
+        id: 4,
+        question: "A aposta bet é considerada problema de saúde pública?",
+        answer: "Sim, o vício em apostas é um problema sério que pode levar a transtornos compulsivos, impactando saúde mental e social."
+      },
+      {
+        id: 5,
+        question: "O que é o percentual de retorno nas apostas?",
+        answer: "É a vantagem matemática da casa, que faz o retorno para o apostador ser inferior a 100%, indicando que a casa sempre ganha a longo prazo."
+      },
+      {
+        id: 6,
+        question: "O que é gerenciamento de risco nas apostas bet?",
+        answer: "É a definição de orçamento, controle das apostas, distribuição de valores e uso de estratégias para minimizar perdas e evitar decisões emocionais."
+      },
+      {
+        id: 7,
+        question: "O que é dependência psíquica em apostas bet?",
+        answer: "É o transtorno mental caracterizado pela compulsão, pensamentos obsessivos sobre apostas, dificuldade em controlar o hábito e sintomas como ansiedade e irritabilidade."
+      }
+    ];
+
+    // Componente principal da aplicação
+    const App = () => {
+      const [currentCardIndex, setCurrentCardIndex] = useState(0);
+      const [isFlipped, setIsFlipped] = useState(false);
+      const [showConfetti, setShowConfetti] = useState(false);
+      const [showFinalMessage, setShowFinalMessage] = useState(false);
+      const [backgroundImage, setBackgroundImage] = useState('');
+      const [imageUrl, setImageUrl] = useState('');
+      const [showUrlInput, setShowUrlInput] = useState(false);
+
+      const currentCard = flashcardsData[currentCardIndex];
+      const progress = ((currentCardIndex + 1) / flashcardsData.length) * 100;
+
+      // Função para avançar para o próximo card
+      const handleNext = () => {
+        if (currentCardIndex < flashcardsData.length - 1) {
+          setCurrentCardIndex(prev => prev + 1);
+          setIsFlipped(false);
+        } else {
+          setShowConfetti(true);
+          setShowFinalMessage(true);
+          
+          // Esconder confetes após 5 segundos
+          setTimeout(() => {
+            setShowConfetti(false);
+          }, 5000);
+        }
+      };
+
+      // Função para voltar ao card anterior
+      const handlePrev = () => {
+        if (currentCardIndex > 0) {
+          setCurrentCardIndex(prev => prev - 1);
+          setIsFlipped(false);
+          setShowFinalMessage(false);
+        }
+      };
+
+      // Função para reiniciar o estudo
+      const handleRestart = () => {
+        setCurrentCardIndex(0);
+        setIsFlipped(false);
+        setShowFinalMessage(false);
+        setShowConfetti(false);
+      };
+
+      // Função para virar o card
+      const handleFlip = () => {
+        setIsFlipped(!isFlipped);
+      };
+
+      // Função para aplicar imagem de fundo
+      const handleApplyBackground = () => {
+        if (imageUrl.trim() !== '') {
+          setBackgroundImage(imageUrl);
+          setShowUrlInput(false);
+        }
+      };
+
+      // Efeito para resetar o estado quando o card mudar
+      useEffect(() => {
+        setIsFlipped(false);
+      }, [currentCardIndex]);
+
+      return (
+        <div 
+          className="min-h-screen flex flex-col items-center justify-center p-4 transition-all duration-500"
+          style={{
+            backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundAttachment: 'fixed'
+          }}
+        >
+          {/* Header */}
+          <header className="w-full max-w-2xl mb-6 text-center">
+            <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent mb-2">
+              Flashcards Bet
+            </h1>
+            <p className="text-slate-400 text-sm md:text-base">
+              Aprenda sobre os riscos e cuidados com apostas
+            </p>
+            
+            {/* Barra de progresso */}
+            <div className="mt-4 w-full max-w-md mx-auto">
+              <div className="flex justify-between text-sm text-slate-400 mb-1">
+                <span>Progresso</span>
+                <span>{currentCardIndex + 1} / {flashcardsData.length}</span>
+              </div>
+              <div className="progress-bar">
+                <div 
+                  className="progress-fill" 
+                  style={{ width: `${progress}%` }}
+                ></div>
+              </div>
+            </div>
+          </header>
+
+          {/* Card Container */}
+          <div className="relative w-full max-w-md h-64 md:h-80 mb-8">
+            <div 
+              className={`card-flip w-full h-full ${isFlipped ? 'flipped' : ''}`}
+              onClick={handleFlip}
+            >
+              {/* Frente do Card */}
+              <div className="card-front glass-effect shadow-xl rounded-2xl cursor-pointer hover:shadow-2xl transition-all duration-300 border border-slate-700">
+                <div className="text-center p-4 flex flex-col justify-between h-full">
+                  <div className="flex-1 flex items-center justify-center">
+                    <h2 className="text-xl md:text-2xl font-semibold text-slate-200">
+                      {currentCard.question}
+                    </h2>
+                  </div>
+                  <div className="mt-4 text-slate-400 text-sm flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z" clipRule="evenodd" />
+                    </svg>
+                    Clique para ver a resposta
+                  </div>
+                </div>
+              </div>
+              
+              {/* Verso do Card */}
+              <div className="card-back glass-effect shadow-xl rounded-2xl cursor-pointer hover:shadow-2xl transition-all duration-300 border border-slate-700">
+                <div className="text-center p-4 flex flex-col justify-between h-full">
+                  <div className="flex-1 flex items-center justify-center">
+                    <p className="text-lg md:text-xl text-slate-200">
+                      {currentCard.answer}
+                    </p>
+                  </div>
+                  <div className="mt-4 text-slate-400 text-sm flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z" clipRule="evenodd" />
+                    </svg>
+                    Clique para ver a pergunta
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Indicador de card virado */}
+            <div className="absolute -bottom-6 left-0 right-0 flex justify-center">
+              <div className="bg-slate-800/80 backdrop-blur-sm px-3 py-1 rounded-full text-sm text-slate-300 flex items-center">
+                <span className="mr-2">{isFlipped ? 'Resposta' : 'Pergunta'}</span>
+                <svg 
+                  xmlns="http://www.w3.org/2000/svg" 
+                  className={`h-4 w-4 flip-icon ${isFlipped ? 'flipped' : ''}`} 
+                  viewBox="0 0 20 20" 
+                  fill="currentColor"
+                >
+                  <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* Controles */}
+          <div className="flex flex-wrap gap-3 justify-center mb-8">
+            <button
+              onClick={handlePrev}
+              disabled={currentCardIndex === 0}
+              className={`px-5 py-2.5 rounded-lg font-medium transition-all duration-300 flex items-center ${
+                currentCardIndex === 0 
+                  ? 'bg-slate-800 text-slate-500 cursor-not-allowed' 
+                  : 'bg-slate-700 hover:bg-slate-600 text-slate-200'
+              }`}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
+              </svg>
+              Anterior
+            </button>
+            
+            <button
+              onClick={handleFlip}
+              className="px-5 py-2.5 rounded-lg font-medium transition-all duration-300 flex items-center bg-cyan-600 hover:bg-cyan-500 text-white"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
+              </svg>
+              Virar Card
+            </button>
+            
+            <button
+              onClick={handleNext}
+              className={`px-5 py-2.5 rounded-lg font-medium transition-all duration-300 flex items-center ${
+                currentCardIndex === flashcardsData.length - 1
+                  ? 'bg-green-600 hover:bg-green-500 text-white'
+                  : 'bg-blue-600 hover:bg-blue-500 text-white'
+              }`}
+            >
+              {currentCardIndex === flashcardsData.length - 1 ? (
+                <>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  Finalizar
+                </>
+              ) : (
+                <>
+                  Próximo
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                  </svg>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Mensagem final */}
+          {showFinalMessage && (
+            <div className="glass-effect p-6 rounded-2xl shadow-xl max-w-md text-center mb-6 border border-slate-700 animate-pulse">
+              <h3 className="text-2xl font-bold text-green-400 mb-2">Parabéns!</h3>
+              <p className="text-slate-300 mb-4">Você completou todos os flashcards sobre apostas!</p>
+              <p className="text-slate-400 text-sm">Feito por Gabriel Felipe do 2A 🎉</p>
+              <button
+                onClick={handleRestart}
+                className="mt-4 px-5 py-2.5 rounded-lg font-medium bg-purple-600 hover:bg-purple-500 text-white transition-all duration-300"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 inline" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
+                </svg>
+                Estudar Novamente
+              </button>
+            </div>
+          )}
+
+          {/* Configurações de fundo */}
+          <div className="glass-effect p-4 rounded-2xl shadow-lg max-w-md w-full border border-slate-700">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="text-lg font-medium text-slate-200">Personalizar Fundo</h3>
+              <button
+                onClick={() => setShowUrlInput(!showUrlInput)}
+                className="px-3 py-1.5 rounded-lg text-sm bg-slate-700 hover:bg-slate-600 text-slate-200 transition-all duration-300"
+              >
+                {showUrlInput ? 'Fechar' : 'Alterar'}
+              </button>
+            </div>
+            
+            {showUrlInput && (
+              <div className="mt-3">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                    placeholder="Cole a URL de uma imagem"
+                    className="flex-1 px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  />
+                  <button
+                    onClick={handleApplyBackground}
+                    className="px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white transition-all duration-300"
+                  >
+                    Aplicar
+                  </button>
+                </div>
+                <p className="text-slate-400 text-xs mt-2">
+                  Dica: Use imagens com boa legibilidade para não atrapalhar a leitura
+                </p>
+                
+                <div className="mt-3 flex gap-2">
+                  <button
+                    onClick={() => setBackgroundImage('')}
+                    className="px-3 py-1.5 rounded-lg text-sm bg-slate-700 hover:bg-slate-600 text-slate-200 transition-all duration-300"
+                  >
+                    Fundo Padrão
+                  </button>
+                  
+                  <button
+                    onClick={() => {
+                      setImageUrl('https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80');
+                      setBackgroundImage('https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80');
+                    }}
+                    className="px-3 py-1.5 rounded-lg text-sm bg-slate-700 hover:bg-slate-600 text-slate-200 transition-all duration-300"
+                  >
+                    Exemplo 1
+                  </button>
+                  
+                  <button
+                    onClick={() => {
+                      setImageUrl('https://images.unsplash.com/photo-1532274402911-5a369e4c4bb5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80');
+                      setBackgroundImage('https://images.unsplash.com/photo-1532274402911-5a369e4c4bb5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80');
+                    }}
+                    className="px-3 py-1.5 rounded-lg text-sm bg-slate-700 hover:bg-slate-600 text-slate-200 transition-all duration-300"
+                  >
+                    Exemplo 2
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Confetes */}
+          {showConfetti && (
+            <div className="fixed top-0 left-0 w-full h-full pointer-events-none z-50">
+              {[...Array(13)].map((_, i) => (
+                <div key={i} className="confetti-piece"></div>
+              ))}
+            </div>
+          )}
+
+          {/* Footer */}
+          <footer className="mt-8 text-center text-slate-500 text-sm">
+            <p>Flashcards Bet - Conscientização sobre apostas</p>
+          </footer>
+        </div>
+      );
+    };
+
+    // Renderizar a aplicação
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
